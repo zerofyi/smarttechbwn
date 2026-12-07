@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Services\OrderService;
+use App\Services\PaymentService;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -30,7 +31,11 @@ class OrderController extends Controller
 
         $order->load('items.inventory.product', 'updates', 'address');
 
-        return view('account.orders.show', compact('order'));
+        $razorpayEnabled = class_exists(PaymentService::class)
+            ? (new PaymentService)->enabled()
+            : false;
+
+        return view('account.orders.show', compact('order', 'razorpayEnabled'));
     }
 
     public function cancel($order)

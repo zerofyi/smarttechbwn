@@ -86,6 +86,14 @@
                         </a>
                     </div>
                     <!-- parent pages-->
+                    <div class="nav-item-wrapper"><a class="nav-link label-1" href="{{ route('distributor.ca-reports.index') }}"
+                            role="button" data-bs-toggle="" aria-expanded="false">
+                            <div class="d-flex align-items-center"><span class="nav-link-icon"><span
+                                        data-feather="bar-chart-2"></span></span><span class="nav-link-text-wrapper"><span
+                                        class="nav-link-text">CA Reports</span></span></div>
+                        </a>
+                    </div>
+                    <!-- parent pages-->
                     <div class="nav-item-wrapper"><a class="nav-link label-1" href="{{ route('distributor.sale') }}" target="_blank" role="button"
                         data-bs-toggle="" aria-expanded="false">
                         <div class="d-flex align-items-center"><span class="nav-link-icon"><span

@@ -67,6 +67,7 @@
                         'Accept': 'application/json'
                     },
                     body: JSON.stringify({
+                        order_id: @json($order->order_id ?? $order->id ?? 0),
                         razorpay_payment_id: response.razorpay_payment_id,
                         razorpay_order_id: response.razorpay_order_id,
                         razorpay_signature: response.razorpay_signature
@@ -88,7 +89,7 @@
             },
             modal: {
                 ondismiss: function () {
-                    showError('Payment was cancelled. You can retry or choose Cash on Delivery at checkout.');
+                    showError('Payment was cancelled. You can retry here, or pay again later from your order page.');
                 }
             }
         };

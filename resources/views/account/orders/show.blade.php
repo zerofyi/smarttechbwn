@@ -24,6 +24,10 @@
         $canReturn = ($order->status ?? '') === 'delivered'
             && !empty($order->delivered_at)
             && \Carbon\Carbon::parse($order->delivered_at)->diffInDays(now()) <= 7;
+        $canPayAgain = !empty($razorpayEnabled)
+            && ($order->payment_method ?? '') === 'razorpay'
+            && in_array($order->payment_status ?? '', ['pending', 'failed'], true)
+            && ($order->status ?? '') === 'placed';
         $orderId = $order->order_id ?? $order->id ?? '';
     @endphp
 
@@ -34,6 +38,9 @@
             <span class="text-sm text-gray-600">Payment: <span class="font-semibold capitalize">{{ $order->payment_status ?? 'pending' }}</span> ({{ $order->payment_method === 'razorpay' ? 'Online' : 'Cash on Delivery' }})</span>
         </div>
         <div class="flex flex-wrap gap-2">
+            @if($canPayAgain)
+                <a href="{{ route('checkout.pay', $orderId) }}" class="px-4 py-2 bg-red-800 text-white text-sm font-bold rounded-lg hover:bg-red-900">Pay Again</a>
+            @endif
             @if($canCancel)
                 <form method="POST" action="{{ route('account.orders.cancel', $orderId) }}" onsubmit="return confirm('Cancel this order?')">
                     @csrf

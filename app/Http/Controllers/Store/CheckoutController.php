@@ -103,7 +103,57 @@ class CheckoutController extends Controller
 
         $order->load('items.inventory.product', 'address', 'updates');
 
-        return view('store.checkout-success', compact('order'));
+        $razorpayEnabled = class_exists(PaymentService::class)
+            ? (new PaymentService)->enabled()
+            : false;
+
+        return view('store.checkout-success', compact('order', 'razorpayEnabled'));
+    }
+
+    /**
+     * Pay again for a Razorpay order that is still unpaid.
+     *
+     * Covers the two v1 failure paths: Razorpay order creation failed at
+     * checkout (order exists, payment never started), and a payment that
+     * failed / was cancelled / failed verification afterwards. Creates a
+     * fresh Razorpay order for the same placed order — no new order, no
+     * second stock decrement, no duplicate cart charge. Only the owner,
+     * only while the order is still 'placed' and unpaid, only while
+     * Razorpay is configured.
+     */
+    public function payAgain(UserOrder $order)
+    {
+        $user = auth()->user();
+
+        if ((int) $order->user_id !== (int) $user->user_id) {
+            abort(404);
+        }
+
+        if ($order->payment_method !== 'razorpay'
+            || ! in_array($order->payment_status, ['pending', 'failed'], true)
+            || $order->status !== 'placed'
+        ) {
+            return redirect()->route('account.orders.show', $order)
+                ->with('error', 'This order cannot be paid online again.');
+        }
+
+        if (! class_exists(PaymentService::class) || ! (new PaymentService)->enabled()) {
+            return redirect()->route('account.orders.show', $order)
+                ->with('error', 'Online payment is not available right now. Please contact support.');
+        }
+
+        $razorpayOrder = (new PaymentService)->createRazorpayOrder($order);
+
+        if (! $razorpayOrder) {
+            return redirect()->route('account.orders.show', $order)
+                ->with('error', 'We could not start the online payment for this order. Please try again in a few minutes, or contact support.');
+        }
+
+        return view('store.checkout-razorpay', [
+            'order' => $order,
+            'razorpayOrder' => $razorpayOrder,
+            'key' => config('shop.razorpay.key'),
+        ]);
     }
 
     public function razorpayVerify(Request $request)

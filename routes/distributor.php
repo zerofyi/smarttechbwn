@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AgreementController;
+use App\Http\Controllers\CaReportController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DistributorController;
 use App\Http\Controllers\EmployeeController;
@@ -106,6 +107,14 @@ Route::group([
             'success' => false
         ], 401);
     });
+
+    // CA Reports (R1–R7 + combined CA Pack). Distributor-scoped only:
+    // every report is built for distributor_id = Auth::id().
+    Route::get('ca-reports', [CaReportController::class, 'index'])->name('distributor.ca-reports.index');
+    Route::get('ca-reports/pack/pdf', [CaReportController::class, 'packPdf'])->name('distributor.ca-reports.pack.pdf');
+    Route::get('ca-reports/{report}', [CaReportController::class, 'show'])->name('distributor.ca-reports.show');
+    Route::get('ca-reports/{report}/pdf', [CaReportController::class, 'pdf'])->name('distributor.ca-reports.pdf');
+    Route::get('ca-reports/{report}/csv', [CaReportController::class, 'csv'])->name('distributor.ca-reports.csv');
 
     Route::get('invoice-migration', [InvoiceController::class, 'showMigrationPage'])->name('invoices.migration.preview');
     Route::post('invoice-migration/run', [InvoiceController::class, 'runMigration'])->name('invoices.migration.run');
